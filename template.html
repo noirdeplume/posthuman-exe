@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Posthuman.exe</title>
+<meta name="description" content="Question Everything. Including the Questioner.">
+<link rel="icon" href="images/logo.jpg">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#000;--muted:#6b6b6b;--rule:#e6e6e6;--soft:#f6f6f6;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:19px/1.65 var(--serif);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+header{border-bottom:1px solid var(--rule);padding:26px 16px 20px;text-align:center}
+header h1{font-size:30px;line-height:1.1;margin:0;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;border-radius:50%;object-fit:cover;display:block;flex:none}
+header p{font:14px var(--sans);color:var(--muted);margin:6px 0 0}
+.layout{max-width:944px;margin:0 auto;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:0 56px}
+.archive{font:14px/1.5 var(--sans);padding-top:24px}
+.archive summary{font:600 13px var(--sans);color:var(--muted);cursor:pointer;padding:6px 0;list-style:none}
+.archive summary::-webkit-details-marker{display:none}
+.archive summary::after{content:" +"}
+.archive details[open] summary::after{content:" −"}
+.archive ul{list-style:none;margin:0;padding:0}
+.archive button{font:inherit;color:var(--muted);background:none;border:0;padding:5px 0;cursor:pointer;text-align:left;width:100%;display:flex;justify-content:space-between;gap:8px}
+.archive button:hover,.archive a:hover{color:var(--ink)}
+.archive .yr{font-weight:600;color:var(--ink);font-size:15px}
+.archive .yr::before,.archive .mo::before{content:"▸";display:inline-block;width:14px;color:var(--muted);font-size:11px}
+.archive .open>.yr::before,.archive .open>.mo::before{content:"▾"}
+.archive .yr span:first-child,.archive .mo span:first-child{flex:1}
+.archive .n{color:#aaa;font-weight:400}
+.archive .months,.archive .titles{padding-left:14px}
+.archive .titles{margin-bottom:6px}
+.archive a{display:block;color:var(--muted);text-decoration:none;padding:4px 0 4px 10px;border-left:1px solid var(--rule);line-height:1.35;overflow-wrap:anywhere}
+.archive a.on{color:var(--ink);font-weight:600;border-left:2px solid var(--ink);padding-left:9px}
+@media(min-width:900px){.layout{grid-template-columns:200px minmax(0,640px)}.archive{padding-top:40px;position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto}.archive summary{pointer-events:none}.archive summary::after,.archive details[open] summary::after{content:""}}
+.post{padding:34px 0 28px}
+.post h2{font-size:28px;line-height:1.2;letter-spacing:-.01em;margin:0 0 14px}
+.text p{margin:0 0 1.1em;overflow-wrap:anywhere}
+.text blockquote{margin:0 0 1.1em;padding-left:18px;border-left:3px solid var(--ink);font-style:italic}
+.imgs{display:grid;gap:6px;margin:4px 0 14px}
+.imgs.n2,.imgs.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.imgs.n3,.imgs.n5,.imgs.n6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.imgs img{width:100%;display:block;border-radius:6px;cursor:zoom-in;background:var(--soft)}
+.imgs:not(.n1) img{aspect-ratio:1;object-fit:cover}
+.meta{font:13px var(--sans);color:var(--muted);margin-top:4px}
+.pager{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding:18px 0 0;margin-top:8px;font:14px var(--sans)}
+.pager a{color:var(--ink);text-decoration:none;max-width:48%}
+.pager a:hover{text-decoration:underline}
+.pager .next{text-align:right;margin-left:auto}
+.pager small{display:block;color:var(--muted);font-size:12px}
+#lightbox{position:fixed;inset:0;background:rgba(255,255,255,.97);display:grid;place-items:center;padding:24px;cursor:zoom-out;z-index:9}
+#lightbox[hidden]{display:none}
+#lightbox img{max-width:100%;max-height:100%;object-fit:contain}
+footer{font:13px var(--sans);color:var(--muted);text-align:center;padding:30px 0 60px}
+@media(max-width:600px){body{font-size:18px}.post h2{font-size:24px}}
+</style>
+</head><body>
+<header><h1><img class="logo" src="images/logo.jpg" alt="">Posthuman.exe</h1><p>Question Everything. Including the Questioner.</p></header>
+<div class="layout">
+  <aside class="archive"><details id="archBox"><summary>Archive</summary><div id="tree"></div></details></aside>
+  <main><section id="feed"></section></main>
+</div>
+<footer>Posthuman.exe</footer>
+<div id="lightbox" hidden><img alt=""></div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
+const renderText = (t) => String(t || "").trim().split(/\n\s*\n/).filter(Boolean).map((b) => {
+  b = b.trim();
+  if (b.startsWith(">")) return `<blockquote>${inline(b.split("\n").map((l) => l.replace(/^>\s?/, "")).join(" "))}</blockquote>`;
+  return `<p>${inline(b).replace(/\n/g, "<br>")}</p>`;
+}).join("");
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const pad = (n) => String(n).padStart(2, "0");
+const fmt = (ms) => { const d = new Date(ms); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const monthKey = (ms) => { const d = new Date(ms); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`; };
+const label = (p) => p.title || (String(p.body || "").replace(/[*>]/g, "").trim().split(/\s+/).slice(0, 6).join(" ") + "…");
+const posts = JSON.parse($("data").textContent).sort((a, b) => b.createdAt - a.createdAt);
+const openYears = new Set(), openMonths = new Set();
+let shownId = null;
+
+function renderArchive(cur){
+  const years = {};
+  posts.forEach((p) => { const k = monthKey(p.createdAt), y = k.slice(0, 4); ((years[y] ||= {})[k] ||= []).push(p); });
+  $("tree").innerHTML = "<ul>" + Object.keys(years).sort().reverse().map((y) => {
+    const months = years[y], yOpen = openYears.has(y);
+    const total = Object.values(months).reduce((a, l) => a + l.length, 0);
+    return `<li class="${yOpen ? "open" : ""}"><button class="yr" data-y="${y}"><span>${y}</span><span class="n">${total}</span></button>` +
+      (yOpen ? '<ul class="months">' + Object.keys(months).sort().reverse().map((k) => {
+        const mOpen = openMonths.has(k), list = months[k];
+        return `<li class="${mOpen ? "open" : ""}"><button class="mo" data-m="${k}"><span>${MONTHS[+k.slice(5) - 1]}</span><span class="n">${list.length}</span></button>` +
+          (mOpen ? '<ul class="titles">' + list.map((p) => `<li><a href="#p-${esc(p.id)}" class="${cur && p.id === cur.id ? "on" : ""}">${esc(label(p))}</a></li>`).join("") + "</ul>" : "") + "</li>";
+      }).join("") + "</ul>" : "") + "</li>";
+  }).join("") + "</ul>";
+}
+$("tree").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.y){ const y = b.dataset.y; openYears.has(y) ? openYears.delete(y) : openYears.add(y); }
+  if (b.dataset.m){ const m = b.dataset.m; openMonths.has(m) ? openMonths.delete(m) : openMonths.add(m); }
+  renderArchive(posts.find((p) => p.id === shownId));
+});
+function render(){
+  const m = /^#p-([A-Za-z0-9_-]+)$/.exec(location.hash);
+  const i = Math.max(0, posts.findIndex((p) => m && p.id === m[1]));
+  const p = posts[i]; if (!p) return;
+  if (p.id !== shownId){ const k = monthKey(p.createdAt); openYears.add(k.slice(0, 4)); openMonths.add(k); }
+  shownId = p.id; renderArchive(p);
+  const newer = posts[i - 1], older = posts[i + 1], imgs = p.images || [];
+  $("feed").innerHTML = `<article class="post">
+    ${p.title ? `<h2>${esc(p.title)}</h2>` : ""}
+    ${imgs.length ? `<div class="imgs n${Math.min(imgs.length, 6)}">${imgs.map((src) => `<img src="${src}" alt="">`).join("")}</div>` : ""}
+    <div class="text">${renderText(p.body)}</div>
+    <div class="meta">${fmt(p.createdAt)}</div></article>
+    <nav class="pager">
+      ${newer ? `<a href="#p-${esc(newer.id)}"><small>← Newer</small>${esc(label(newer))}</a>` : ""}
+      ${older ? `<a class="next" href="#p-${esc(older.id)}"><small>Older →</small>${esc(label(older))}</a>` : ""}
+    </nav>`;
+  document.title = (p.title ? p.title + " · " : "") + "Posthuman.exe";
+}
+$("feed").addEventListener("click", (e) => {
+  const img = e.target.closest(".imgs img"); if (!img) return;
+  $("lightbox").querySelector("img").src = img.src; $("lightbox").hidden = false;
+});
+$("lightbox").addEventListener("click", () => { $("lightbox").hidden = true; });
+const wide = matchMedia("(min-width: 900px)");
+const syncBox = () => { if (wide.matches) $("archBox").open = true; };
+syncBox(); wide.addEventListener("change", syncBox);
+window.addEventListener("hashchange", () => { render(); window.scrollTo({top: 0}); if (!wide.matches) $("archBox").open = false; });
+render();
+</script>
+</body></html>
